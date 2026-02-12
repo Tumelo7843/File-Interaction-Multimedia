@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Multimedia Web App</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        margin: 20px;
+        background-color: #f5f5f5;
+      }
+
+      section {
+        margin-bottom: 30px;
+        padding: 20px;
+        border-radius: 8px;
+        background-color: white;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      }
+
+      section:nth-child(1) {
+        border-left: 5px solid #ff6b6b;
+      }
+      section:nth-child(2) {
+        border-left: 5px solid #4ecdc4;
+      }
+      section:nth-child(3) {
+        border-left: 5px solid #45b7d1;
+      }
+      section:nth-child(4) {
+        border-left: 5px solid #ffa07a;
+      }
+      section:nth-child(5) {
+        border-left: 5px solid #98d8c8;
+      }
+
+      h2 {
+        margin-top: 0;
+        cursor: pointer;
+        user-select: none;
+      }
+
+      section:nth-child(1) h2 {
+        color: #ff6b6b;
+      }
+      section:nth-child(2) h2 {
+        color: #4ecdc4;
+      }
+      section:nth-child(3) h2 {
+        color: #45b7d1;
+      }
+      section:nth-child(4) h2 {
+        color: #ffa07a;
+      }
+      section:nth-child(5) h2 {
+        color: #98d8c8;
+      }
+
+      .section-content {
+        display: none;
+        margin-top: 15px;
+      }
+
+      .section-content.active {
+        display: block;
+      }
+
+      #drop-zone {
+        width: 100%;
+        height: 100px;
+        border: 2px dashed #ccc;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #ccc;
+        border-radius: 5px;
+      }
+
+      #drop-zone.dragover {
+        border-color: #333;
+        color: #333;
+        background-color: #f0f0f0;
+      }
+
+      button {
+        padding: 8px 15px;
+        margin: 5px 5px 5px 0;
+        background-color: #4ecdc4;
+        color: white;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+      }
+
+      button:hover {
+        opacity: 0.8;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>File Interaction & Multimedia</h1>
+
+    <!-- Task A1: Load Audio Files -->
+    <section>
+      <h2>Load Audio Files</h2>
+      <input type="file" id="audioFileInput" accept="audio/*" />
+      <p id="fileNameDisplay">No file selected</p>
+    </section>
+
+    <!-- Task A2: Play Audio -->
+    <section>
+      <h2>Play Audio</h2>
+      <audio id="audioPlayer" controls></audio>
+      <br />
+      <button id="playBtn">Play</button>
+      <button id="pauseBtn">Pause</button>
+    </section>
+
+    <!-- PART B: Browser Context & Location -->
+    <section>
+      <h2>Browser Context & Location</h2>
+      <button id="locationBtn">Get My Location</button>
+      <p id="locationDisplay">Location info will appear here</p>
+    </section>
+
+    <!-- PART C: Video & Media Support -->
+    <section>
+      <h2>Video Playback</h2>
+      <video id="sampleVideo" width="320" height="240" controls>
+        <source
+          src="https://www.w3schools.com/html/mov_bbb.mp4"
+          type="video/mp4"
+        />
+        Your browser does not support HTML5 video.
+      </video>
+    </section>
+
+    <!-- PART D: Drag and Drop File Support -->
+    <section>
+      <h2>Drag and Drop Audio File</h2>
+      <div id="drop-zone">Drag your audio file here</div>
+    </section>
+
+    <script>
+      // Load saved data from local storage when page loads
+      window.addEventListener("load", () => {
+        const savedAudio = localStorage.getItem("audioFile");
+        if (savedAudio) {
+          const { name, url } = JSON.parse(savedAudio);
+          document.getElementById("fileNameDisplay").textContent = name;
+          document.getElementById("audioPlayer").src = url;
+        }
+
+        const savedLocation = localStorage.getItem("location");
+        if (savedLocation) {
+          document.getElementById("locationDisplay").textContent =
+            savedLocation;
+        }
+      });
+
+      // TASK A1 & A2: Load and Play Audio Files
+      const fileInput = document.getElementById("audioFileInput");
+      const fileNameDisplay = document.getElementById("fileNameDisplay");
+      const audioPlayer = document.getElementById("audioPlayer");
+
+      function saveAudioFile(name, url) {
+        localStorage.setItem("audioFile", JSON.stringify({ name, url }));
+      }
+
+      fileInput.addEventListener("change", () => {
+        const file = fileInput.files[0];
+        if (file) {
+          fileNameDisplay.textContent = file.name;
+          const url = URL.createObjectURL(file);
+          audioPlayer.src = url;
+          saveAudioFile(file.name, url);
+        } else {
+          fileNameDisplay.textContent = "No file selected";
+          audioPlayer.src = "";
+          localStorage.removeItem("audioFile");
+        }
+      });
+
+      document.getElementById("playBtn").addEventListener("click", () => {
+        audioPlayer.play();
+      });
+
+      document.getElementById("pauseBtn").addEventListener("click", () => {
+        audioPlayer.pause();
+      });
+
+      // PART D: Drag-and-Drop File Support
+      const dropZone = document.getElementById("drop-zone");
+
+      dropZone.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        dropZone.classList.add("dragover");
+      });
+
+      dropZone.addEventListener("dragleave", () => {
+        dropZone.classList.remove("dragover");
+      });
+
+      dropZone.addEventListener("drop", (e) => {
+        e.preventDefault();
+        dropZone.classList.remove("dragover");
+        const files = e.dataTransfer.files;
+        if (files.length > 0) {
+          const file = files[0];
+          if (file.type.startsWith("audio/")) {
+            document.getElementById("fileNameDisplay").textContent = file.name;
+            const url = URL.createObjectURL(file);
+            audioPlayer.src = url;
+            saveAudioFile(file.name, url);
+            audioPlayer.play();
+          } else {
+            alert("Please drop an audio file.");
+          }
+        }
+      });
+
+      // PART B: Save location info
+      const locationBtn = document.getElementById("locationBtn");
+      const locationDisplay = document.getElementById("locationDisplay");
+
+      locationBtn.addEventListener("click", () => {
+        if (navigator.geolocation) {
+          navigator.geolocation.getCurrentPosition(
+            (position) => {
+              const locText = `Latitude: ${position.coords.latitude.toFixed(4)}, Longitude: ${position.coords.longitude.toFixed(4)}`;
+              locationDisplay.textContent = locText;
+              localStorage.setItem("location", locText);
+            },
+            (error) => {
+              const errorText = `Error: ${error.message}`;
+              locationDisplay.textContent = errorText;
+              localStorage.setItem("location", errorText);
+            },
+          );
+        } else {
+          const msg = "Geolocation is not supported by this browser.";
+          locationDisplay.textContent = msg;
+          localStorage.setItem("location", msg);
+        }
+      });
+    </script>
+  </body>
+</html>
